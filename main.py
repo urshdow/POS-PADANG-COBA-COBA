@@ -24,11 +24,15 @@ def main(page: ft.Page):
     # =========================
 
     page.theme_mode = ft.ThemeMode.LIGHT
+    page.fonts = {
+        "Manrope": "fonts/Manrope.ttf"
+    }
 
     page.theme = ft.Theme(
         color_scheme_seed="#8B2525",
         scaffold_bgcolor="#F7F1E7",
         card_bgcolor="#FFFFFF",
+        font_family="Manrope",
         use_material3=True
     )
 
@@ -48,6 +52,7 @@ def main(page: ft.Page):
         page.window.min_height = 640
 
         page.window.resizable = True
+        page.run_task(page.window.center)
 
     # Menyimpan data sesi pengguna
     sesi = {
@@ -258,6 +263,10 @@ def main(page: ft.Page):
                     pengguna
                 )
             )
+
+        # Tengahkan isi setiap halaman, bukan hanya posisi jendela desktop.
+        for view in page.views:
+            view.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
         page.update()
 
