@@ -97,7 +97,7 @@ def tampilkan_beranda_penjual(page, pengguna, logout):
             ft.Row([
                 pintasan("Pesanan", ft.Icons.SET_MEAL, "/pesanan-masuk"),
                 pintasan("Menu", ft.Icons.MENU_BOOK, "/kelola-menu"),
-                pintasan("Kasir", ft.Icons.POINT_OF_SALE, "/pembayaran"),
+                    pintasan("Kasir", ft.Icons.POINT_OF_SALE, "/kasir"),
                 pintasan("Keuangan", ft.Icons.ACCOUNT_BALANCE_WALLET_OUTLINED,
                          "/laporan-penjualan")
             ], spacing=8),

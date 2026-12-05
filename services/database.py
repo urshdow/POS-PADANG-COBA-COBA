@@ -31,6 +31,22 @@ class Database:
             json.dump(data, file, ensure_ascii=False, indent=2)
         os.replace(sementara, self.nama_database)
 
+    @staticmethod
+    def sinkronkan_status_meja(data):
+        meja_aktif = {
+            pesanan.get("table_id")
+            for pesanan in data["orders"]
+            if pesanan.get("status") in ("menunggu", "diproses")
+            and pesanan.get("table_id") is not None
+        }
+        berubah = False
+        for meja in data["tables"]:
+            status = "terisi" if meja["id"] in meja_aktif else "kosong"
+            if meja.get("status") != status:
+                meja["status"] = status
+                berubah = True
+        return berubah
+
     def buat_tabel(self):
         if not os.path.exists(self.nama_database):
             self.simpan_data(self.baca_data())

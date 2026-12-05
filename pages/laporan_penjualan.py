@@ -2,139 +2,86 @@ import flet as ft
 from services.payment_service import PaymentService
 
 
+MARUN = "#970909"
+KREM = "#F8F5EF"
+HIJAU = "#27813A"
+TEKS = "#2C2622"
+REDUP = "#81766F"
+
+
 def tampilkan_laporan_penjualan(page, pengguna):
-
-    payment_service = PaymentService()
-
-    laporan = payment_service.ambil_laporan_pembayaran(pengguna)
-
-    # Menghitung berdasarkan total tagihan
-    total_pendapatan = sum(data[7] for data in laporan)
-
-    jumlah_transaksi = len(laporan)
-
-    total_tunai = sum(
-        data[7] for data in laporan
-        if data[3] == "tunai"
-    )
-
-    total_qris = sum(
-        data[7] for data in laporan
-        if data[3] == "qris"
-    )
-
-    daftar_transaksi = ft.Column(spacing=10)
+    service = PaymentService()
+    analitik = service.ambil_analitik(pengguna)
+    pesan = ft.Text(size=12, color=HIJAU)
 
     def rupiah(angka):
-        return f"Rp{angka:,}".replace(",", ".")
+        return f"Rp {angka:,}".replace(",", ".")
 
-    if not laporan:
-        daftar_transaksi.controls.append(
-            ft.Text("Belum ada transaksi pembayaran.")
+    def ekspor(e):
+        path = service.ekspor_laporan_csv(pengguna)
+        pesan.value = f"Laporan tersimpan: {path}" if path else "Ekspor gagal."
+        page.update()
+
+    def kartu_ringkas(judul, nilai, keterangan, warna=MARUN):
+        return ft.Container(
+            expand=True, padding=14, border_radius=17, bgcolor="#FFFFFF",
+            border=ft.Border.all(1, "#E8DED3"),
+            content=ft.Column([
+                ft.Text(judul, size=11, color=REDUP),
+                ft.Text(nilai, size=19, color=warna, weight=ft.FontWeight.BOLD),
+                ft.Text(keterangan, size=10, color=REDUP)
+            ], spacing=5)
         )
 
-    else:
-        for data in laporan:
-
-            (
-                id_pembayaran,
-                id_pesanan,
-                nama_pembeli,
-                metode,
-                jumlah_bayar,
-                status,
-                tanggal,
-                total_tagihan
-            ) = data
-
-            kembalian = jumlah_bayar - total_tagihan
-
-            daftar_transaksi.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=15,
-                        content=ft.Column(
-                            controls=[
-                                ft.Text(
-                                    f"Pembayaran #{id_pembayaran}",
-                                    weight=ft.FontWeight.BOLD
-                                ),
-
-                                ft.Text(f"Pesanan: #{id_pesanan}"),
-                                ft.Text(f"Pembeli: {nama_pembeli}"),
-                                ft.Text(f"Metode: {metode.upper()}"),
-
-                                ft.Text(
-                                    f"Total Tagihan: {rupiah(total_tagihan)}"
-                                ),
-
-                                ft.Text(
-                                    f"Uang Diterima: {rupiah(jumlah_bayar)}"
-                                ),
-
-                                ft.Text(
-                                    f"Kembalian: {rupiah(kembalian)}"
-                                ),
-
-                                ft.Text(f"Status: {status}"),
-                                ft.Text(f"Tanggal: {tanggal}")
-                            ],
-                            spacing=8
-                        )
-                    )
-                )
-            )
-
     return ft.View(
-        route="/laporan-penjualan",
-
-        appbar=ft.AppBar(
-            title=ft.Text("Laporan Penjualan")
-        ),
-
-        controls=[
-            ft.Column(
-                controls=[
-                    ft.Text(
-                        "Ringkasan Penjualan",
-                        size=24,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    ft.Text(
-                        f"Total Pendapatan: {rupiah(total_pendapatan)}"
-                    ),
-
-                    ft.Text(
-                        f"Jumlah Transaksi: {jumlah_transaksi}"
-                    ),
-
-                    ft.Text(
-                        f"Pembayaran Tunai: {rupiah(total_tunai)}"
-                    ),
-
-                    ft.Text(
-                        f"Pembayaran QRIS: {rupiah(total_qris)}"
-                    ),
-
-                    ft.Divider(),
-
-                    ft.Text(
-                        "Riwayat Transaksi",
-                        size=20,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    daftar_transaksi,
-
-                    ft.Button(
-                        "Kembali",
-                        on_click=lambda e: page.navigate("/penjual")
-                    )
-                ],
-                spacing=15,
-                scroll=ft.ScrollMode.AUTO,
-                expand=True
-            )
-        ]
+        route="/laporan-penjualan", bgcolor=KREM,
+        appbar=ft.AppBar(title=ft.Text("Toko: RM Padang", color=TEKS), bgcolor=KREM,
+                         actions=[ft.IconButton(ft.Icons.HOME_OUTLINED, tooltip="Beranda penjual",
+                                                on_click=lambda e: page.navigate("/penjual"))]),
+        controls=[ft.Column([
+            ft.Row([
+                ft.IconButton(ft.Icons.ARROW_BACK, on_click=lambda e: page.navigate("/penjual")),
+                ft.Text("Keuangan & Analisis", size=18, weight=ft.FontWeight.BOLD, color=TEKS),
+                ft.Container(expand=True),
+                ft.IconButton(ft.Icons.REFRESH, on_click=lambda e: page.navigate("/laporan-penjualan"))
+            ]),
+            ft.Row([
+                kartu_ringkas("Pendapatan Hari Ini", rupiah(analitik.get("hari_ini", 0)),
+                              f"{analitik.get('pesanan_selesai', 0)} order selesai"),
+                kartu_ringkas("Total Pendapatan", rupiah(analitik.get("total", 0)),
+                              f"{analitik.get('pesanan_selesai', 0)} selesai · {analitik.get('pesanan_aktif', 0)} aktif",
+                              HIJAU)
+            ], spacing=10),
+            ft.Container(
+                padding=15, border_radius=17, bgcolor="#FFFFFF",
+                border=ft.Border.all(1, "#E8DED3"),
+                content=ft.Column([
+                    ft.Row([
+                        ft.Text("Analisis Penjualan", size=16, weight=ft.FontWeight.BOLD, color=TEKS),
+                        ft.Container(expand=True),
+                        ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                                     border_radius=9, bgcolor="#DDF7E5",
+                                     content=ft.Text("Data JSON", size=10, color=HIJAU))
+                    ]),
+                    ft.Divider(height=1, color="#E8DED3"),
+                    ft.Row([ft.Text("Menu Terlaris", size=12, color=REDUP), ft.Container(expand=True),
+                            ft.Text(f"{analitik.get('menu_terlaris', 'Belum ada')} ({analitik.get('jumlah_menu_terlaris', 0)}x)",
+                                    size=12, color=HIJAU, weight=ft.FontWeight.BOLD)]),
+                    ft.Row([ft.Text("Rata-rata Order", size=12, color=REDUP), ft.Container(expand=True),
+                            ft.Text(rupiah(analitik.get("rata_rata", 0)), size=12, color=MARUN,
+                                    weight=ft.FontWeight.BOLD)]),
+                    ft.Divider(height=1, color="#E8DED3"),
+                    ft.Row([ft.Text("Pembayaran Tunai", size=12, color=REDUP), ft.Container(expand=True),
+                            ft.Text(f"{analitik.get('tunai', 0)} transaksi", size=12, color=TEKS)]),
+                    ft.Row([ft.Text("Pembayaran QRIS", size=12, color=REDUP), ft.Container(expand=True),
+                            ft.Text(f"{analitik.get('qris', 0)} transaksi", size=12, color=TEKS)])
+                ], spacing=10)
+            ),
+            ft.Button("Ekspor Laporan Penjualan (.csv)", icon=ft.Icons.DOWNLOAD,
+                      on_click=ekspor,
+                      style=ft.ButtonStyle(bgcolor="#690000", color="#FFFFFF",
+                                           shape=ft.RoundedRectangleBorder(radius=13), padding=15)),
+            pesan,
+            ft.Text("Riwayat Transaksi", size=17, color=TEKS, weight=ft.FontWeight.BOLD),
+        ], spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)]
     )

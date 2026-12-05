@@ -1,4 +1,7 @@
 from services.database import Database
+from datetime import datetime
+import csv
+import os
 
 
 class PaymentService:
@@ -9,8 +12,8 @@ class PaymentService:
         if pengguna is None or pengguna.role != "penjual":
             print("Akses ditolak!")
             return False
-        if metode_pembayaran != "tunai":
-            print("Saat ini hanya pembayaran tunai yang tersedia!")
+        if metode_pembayaran not in ("tunai", "qris"):
+            print("Metode pembayaran tidak valid!")
             return False
         if not isinstance(jumlah_bayar, int) or jumlah_bayar <= 0:
             print("Jumlah pembayaran tidak valid!")
@@ -20,6 +23,10 @@ class PaymentService:
         if pesanan is None:
             print("Pesanan tidak ditemukan!")
             return False
+        metode_pesanan = pesanan.get("metode_pembayaran", "tunai")
+        if metode_pembayaran != metode_pesanan:
+            print("Metode pembayaran tidak sama dengan pilihan saat checkout!")
+            return False
         if pesanan["status"] != "selesai":
             print("Pesanan belum selesai!")
             return False
@@ -27,8 +34,11 @@ class PaymentService:
                for p in data["payments"]):
             print("Pesanan sudah dibayar!")
             return False
-        if jumlah_bayar < pesanan["total_harga"]:
+        if metode_pembayaran == "tunai" and jumlah_bayar < pesanan["total_harga"]:
             print("Uang pembayaran belum mencukupi!")
+            return False
+        if metode_pembayaran == "qris" and jumlah_bayar != pesanan["total_harga"]:
+            print("Nominal QRIS harus sesuai tagihan!")
             return False
         kembalian = jumlah_bayar - pesanan["total_harga"]
         payment_id = data["next_ids"]["payments"]
@@ -36,9 +46,7 @@ class PaymentService:
         data["payments"].append({"id": payment_id, "order_id": order_id,
                                  "metode_pembayaran": metode_pembayaran,
                                  "jumlah_bayar": jumlah_bayar, "status_pembayaran": "berhasil"})
-        meja = next((m for m in data["tables"] if m["id"] == pesanan["table_id"]), None)
-        if meja is not None:
-            meja["status"] = "kosong"
+        self.db.sinkronkan_status_meja(data)
         self.db.simpan_data(data)
         hasil = {"total_tagihan": pesanan["total_harga"], "jumlah_bayar": jumlah_bayar,
                  "kembalian": kembalian, "metode": metode_pembayaran}
@@ -57,7 +65,60 @@ class PaymentService:
             order = orders.get(payment["order_id"])
             user = users.get(order["user_id"]) if order else None
             if payment["status_pembayaran"] == "berhasil" and order and user:
-                rows.append((payment["id"], payment["order_id"], user["nama"],
+                rows.append((payment["id"], payment["order_id"],
+                             order.get("nama_pelanggan") or user["nama"],
                              payment["metode_pembayaran"], payment["jumlah_bayar"],
                              payment["status_pembayaran"], order["tanggal"], order["total_harga"]))
         return sorted(rows, reverse=True, key=lambda row: row[0])
+
+    def ambil_status_pembayaran(self, order_id):
+        data = self.db.baca_data()
+        payment = next((p for p in data["payments"]
+                        if p["order_id"] == order_id and p["status_pembayaran"] == "berhasil"), None)
+        return payment.get("status_pembayaran") if payment else "belum dibayar"
+
+    def ambil_analitik(self, pengguna):
+        if pengguna is None or pengguna.role != "penjual":
+            return {}
+        data = self.db.baca_data()
+        orders = {o["id"]: o for o in data["orders"]}
+        paid_ids = {p["order_id"] for p in data["payments"]
+                    if p["status_pembayaran"] == "berhasil"}
+        paid_orders = [orders[oid] for oid in paid_ids if oid in orders]
+        today = datetime.now().strftime("%Y-%m-%d")
+        today_total = sum(o["total_harga"] for o in paid_orders if o["tanggal"].startswith(today))
+        total = sum(o["total_harga"] for o in paid_orders)
+        details_count = {}
+        menu_by_id = {m["id"]: m for m in data["menus"]}
+        for detail in data["order_details"]:
+            if detail["order_id"] in paid_ids and detail["menu_id"] in menu_by_id:
+                item = menu_by_id[detail["menu_id"]]["nama_menu"]
+                details_count[item] = details_count.get(item, 0) + detail["jumlah"]
+        top_menu = max(details_count.items(), key=lambda x: x[1]) if details_count else ("Belum ada", 0)
+        payments = [p for p in data["payments"] if p["status_pembayaran"] == "berhasil"]
+        cash_count = sum(1 for p in payments if p["metode_pembayaran"] == "tunai")
+        qris_count = sum(1 for p in payments if p["metode_pembayaran"] == "qris")
+        return {
+            "hari_ini": today_total,
+            "total": total,
+            "pesanan_selesai": len(paid_orders),
+            "pesanan_aktif": sum(1 for o in data["orders"] if o["status"] in ("menunggu", "diproses")),
+            "rata_rata": total // len(paid_orders) if paid_orders else 0,
+            "menu_terlaris": top_menu[0],
+            "jumlah_menu_terlaris": top_menu[1],
+            "tunai": cash_count,
+            "qris": qris_count,
+        }
+
+    def ekspor_laporan_csv(self, pengguna):
+        if pengguna is None or pengguna.role != "penjual":
+            return None
+        rows = self.ambil_laporan_pembayaran(pengguna)
+        folder = os.path.dirname(self.db.nama_database)
+        path = os.path.join(folder, "laporan_penjualan.csv")
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            writer.writerow(["ID Pembayaran", "ID Pesanan", "Pembeli", "Metode",
+                             "Jumlah Bayar", "Status", "Tanggal", "Total Tagihan"])
+            writer.writerows(rows)
+        return path

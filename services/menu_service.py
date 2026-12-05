@@ -19,7 +19,7 @@ class MenuService:
         data = self.db.baca_data()
         menu_id = data["next_ids"]["menus"]
         data["menus"].append({"id": menu_id, "nama_menu": nama_menu, "harga": harga,
-                              "deskripsi": deskripsi, "kategori": kategori})
+                              "deskripsi": deskripsi, "kategori": kategori, "stok": 50})
         data["next_ids"]["menus"] += 1
         self.db.simpan_data(data)
         print("Menu berhasil ditambahkan!")
@@ -27,6 +27,30 @@ class MenuService:
 
     def ambil_semua_menu(self):
         return [self._baris(menu) for menu in self.db.baca_data()["menus"]]
+
+    def ambil_gambar_menu(self, menu_id):
+        data = self.db.baca_data()
+        menu = next((item for item in data["menus"] if item["id"] == menu_id), None)
+        return menu.get("gambar") if menu else None
+
+    def ambil_stok_menu(self, menu_id):
+        data = self.db.baca_data()
+        menu = next((item for item in data["menus"] if item["id"] == menu_id), None)
+        return menu.get("stok", 0) if menu else 0
+
+    def ubah_stok(self, pengguna, menu_id, perubahan):
+        if not self._boleh_kelola_menu(pengguna):
+            return False
+        data = self.db.baca_data()
+        menu = next((item for item in data["menus"] if item["id"] == menu_id), None)
+        if menu is None:
+            return False
+        stok_baru = menu.get("stok", 0) + perubahan
+        if stok_baru < 0:
+            return False
+        menu["stok"] = stok_baru
+        self.db.simpan_data(data)
+        return True
 
     def ubah_menu(self, pengguna, menu_id, nama_menu, harga, deskripsi, kategori):
         if not self._boleh_kelola_menu(pengguna):

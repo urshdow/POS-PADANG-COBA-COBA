@@ -1,236 +1,109 @@
-
 import flet as ft
-
 from services.menu_service import MenuService
-from services.order_service import OrderService
+
+
+MARUN = "#970909"
+KREM = "#F8F5EF"
+TEKS = "#2C2622"
+REDUP = "#81766F"
 
 
 def tampilkan_keranjang(page, pengguna, keranjang):
-
     menu_service = MenuService()
-    order_service = OrderService()
-
-    daftar_menu = menu_service.ambil_semua_menu()
-    daftar_meja = order_service.ambil_meja_tersedia()
-
-    # Menyimpan data menu berdasarkan ID
-    menu_dict = {
-        data[0]: data for data in daftar_menu
-    }
-
+    menus = {item[0]: item for item in menu_service.ambil_semua_menu()}
     daftar_item = ft.Column(spacing=10)
-
-    total_teks = ft.Text(
-        size=20,
-        weight=ft.FontWeight.BOLD
+    ringkasan_jumlah = ft.Text()
+    subtotal_teks = ft.Text(size=20, weight=ft.FontWeight.BOLD, color="#27813A")
+    tombol_lanjut = ft.Button(
+        "Lanjut ke Checkout", icon=ft.Icons.ARROW_FORWARD,
+        on_click=lambda e: page.navigate("/checkout"),
+        style=ft.ButtonStyle(bgcolor=MARUN, color="#FFFFFF",
+                             shape=ft.RoundedRectangleBorder(radius=13), padding=15)
     )
 
-    pesan = ft.Text()
+    def rupiah(n):
+        return f"Rp {n:,}".replace(",", ".")
 
-    # Pilihan meja
-    pilihan_meja = ft.Dropdown(
-        label="Pilih Nomor Meja",
-        width=300,
-        options=[
-            ft.DropdownOption(
-                key=str(meja[0]),
-                text=f"Meja {meja[1]}"
-            )
-            for meja in daftar_meja
-        ]
-    )
-
-    def rupiah(angka):
-        return f"Rp{angka:,.0f}".replace(",", ".")
-
-    # Memperbarui tampilan keranjang
-    def perbarui_keranjang():
-
+    def render(update=True):
         daftar_item.controls.clear()
-
-        total = 0
-
-        for menu_id, jumlah in list(keranjang.items()):
-
-            data = menu_dict.get(menu_id)
-
-            if data is None:
+        subtotal = 0
+        jumlah_total = 0
+        for mid, jumlah in list(keranjang.items()):
+            item = menus.get(mid)
+            if not item:
                 continue
+            _, nama, harga, _, _ = item
+            subtotal += harga * jumlah
+            jumlah_total += jumlah
+            image_path = menu_service.ambil_gambar_menu(mid)
+            image = ft.Image(src=image_path, width=82, height=72, fit=ft.BoxFit.COVER,
+                             border_radius=12) if image_path else ft.Icon(ft.Icons.RESTAURANT)
 
-            nama = data[1]
-            harga = data[2]
-            subtotal = harga * jumlah
+            def change(delta, menu_id=mid):
+                new_value = keranjang.get(menu_id, 0) + delta
+                if new_value <= 0:
+                    keranjang.pop(menu_id, None)
+                elif new_value <= menu_service.ambil_stok_menu(menu_id):
+                    keranjang[menu_id] = new_value
+                render()
 
-            total += subtotal
-
-            def tambah(e, id_menu=menu_id):
-                keranjang[id_menu] += 1
-                perbarui_keranjang()
-
-            def kurangi(e, id_menu=menu_id):
-
-                keranjang[id_menu] -= 1
-
-                if keranjang[id_menu] <= 0:
-                    del keranjang[id_menu]
-
-                perbarui_keranjang()
-
-            daftar_item.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=15,
-                        content=ft.Column(
-                            controls=[
-                                ft.Text(
-                                    nama,
-                                    size=18,
-                                    weight=ft.FontWeight.BOLD
-                                ),
-
-                                ft.Text(
-                                    f"Harga: {rupiah(harga)}"
-                                ),
-
-                                ft.Text(
-                                    f"Subtotal: {rupiah(subtotal)}"
-                                ),
-
-                                ft.Row(
-                                    controls=[
-                                        ft.Button(
-                                            "-",
-                                            on_click=kurangi
-                                        ),
-
-                                        ft.Text(str(jumlah)),
-
-                                        ft.Button(
-                                            "+",
-                                            on_click=tambah
-                                        )
-                                    ]
-                                )
-                            ]
-                        )
-                    )
-                )
-            )
-
+            daftar_item.controls.append(ft.Container(
+                padding=12, border_radius=16, bgcolor="#FFFFFF",
+                border=ft.Border.all(1, "#E8DED3"),
+                content=ft.Row([
+                    image,
+                    ft.Column([
+                        ft.Text(nama, size=15, color=TEKS, weight=ft.FontWeight.BOLD),
+                        ft.Text(rupiah(harga), size=12, color=REDUP),
+                        ft.Text(rupiah(harga * jumlah), size=13, color=HIJAU,
+                                weight=ft.FontWeight.BOLD)
+                    ], spacing=5, expand=True),
+                    ft.Row([
+                        ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                                      on_click=lambda e, menu_id=mid: change(-1, menu_id),
+                                      icon_color=MARUN),
+                        ft.Text(str(jumlah), size=14, weight=ft.FontWeight.BOLD),
+                        ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE,
+                                      on_click=lambda e, menu_id=mid: change(1, menu_id),
+                                      icon_color=MARUN)
+                    ], spacing=0)
+                ], spacing=10)
+            ))
         if not daftar_item.controls:
-            daftar_item.controls.append(
-                ft.Text("Keranjang masih kosong.")
-            )
-
-        total_teks.value = f"Total: {rupiah(total)}"
-
-        page.update()
-
-    # Status checkout
-    sedang_checkout = False
-
-    # Memproses checkout
-    def checkout(e):
-
-        nonlocal sedang_checkout
-
-        # Mencegah klik berulang
-        if sedang_checkout:
-            return
-
-        if not keranjang:
-            pesan.value = "Keranjang masih kosong!"
+            daftar_item.controls.append(ft.Container(
+                padding=22, border_radius=16, bgcolor="#FFFFFF",
+                content=ft.Text("Keranjang masih kosong. Pilih menu terlebih dahulu.", color=REDUP)
+            ))
+        ringkasan_jumlah.value = f"Jumlah item  {jumlah_total}"
+        subtotal_teks.value = rupiah(subtotal)
+        tombol_lanjut.disabled = not bool(keranjang)
+        if update:
             page.update()
-            return
 
-        if not pilihan_meja.value:
-            pesan.value = "Silakan pilih nomor meja!"
-            page.update()
-            return
-
-        # Mengunci tombol checkout
-        sedang_checkout = True
-        tombol_checkout.disabled = True
-
-        pesan.value = "Sedang memproses pesanan..."
-        page.update()
-
-        try:
-            order_id = order_service.buat_pesanan(
-                pengguna,
-                int(pilihan_meja.value),
-                dict(keranjang)
-            )
-
-            if order_id is not None:
-
-                keranjang.clear()
-
-                pesan.value = (
-                    f"Pesanan berhasil dibuat! "
-                    f"ID Pesanan: {order_id}"
-                )
-
-                perbarui_keranjang()
-
-            else:
-                sedang_checkout = False
-                tombol_checkout.disabled = False
-                pesan.value = "Pesanan gagal dibuat!"
-
-        except Exception as error:
-
-            sedang_checkout = False
-            tombol_checkout.disabled = False
-
-            pesan.value = f"Terjadi kesalahan: {error}"
-
-        page.update()
-
-    # Membuat tombol checkout
-    tombol_checkout = ft.Button(
-        "CHECKOUT",
-        on_click=checkout
-    )
-
-    perbarui_keranjang()
-
+    render(update=False)
     return ft.View(
-        route="/keranjang",
-
-        appbar=ft.AppBar(
-            title=ft.Text("Keranjang Belanja")
-        ),
-
-        controls=[
-            ft.Column(
-                controls=[
-                    ft.Text(
-                        "KERANJANG SAYA",
-                        size=25,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    daftar_item,
-
-                    ft.Divider(),
-
-                    total_teks,
-
-                    pilihan_meja,
-
-                    tombol_checkout,
-
-                    ft.Button(
-                        "Kembali ke Menu",
-                        on_click=lambda e: page.navigate("/pembeli")
-                    ),
-
-                    pesan
-                ],
-                spacing=15,
-                scroll=ft.ScrollMode.AUTO,
-                expand=True
+        route="/keranjang", bgcolor=KREM,
+        appbar=ft.AppBar(title=ft.Text("Halo, " + pengguna.nama, color=TEKS), bgcolor=KREM),
+        controls=[ft.Column([
+            ft.Row([
+                ft.TextButton("‹ Kembali", on_click=lambda e: page.navigate("/pembeli")),
+                ft.Container(expand=True),
+                ft.Text("Keranjang Saya", size=20, weight=ft.FontWeight.BOLD, color=TEKS)
+            ]),
+            daftar_item,
+            ft.Container(
+                padding=18, border_radius=17, bgcolor="#FFFFFF",
+                border=ft.Border.all(1, "#E8DED3"),
+                content=ft.Column([
+                    ft.Text("Ringkasan Pesanan", size=16, weight=ft.FontWeight.BOLD, color=TEKS),
+                    ft.Row([ringkasan_jumlah, ft.Container(expand=True)]),
+                    ft.Divider(height=1, color="#E8DED3"),
+                    ft.Row([ft.Text("Subtotal", color=REDUP), ft.Container(expand=True), subtotal_teks]),
+                    tombol_lanjut
+                ], spacing=12)
             )
-        ]
+        ], spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)]
     )
+
+
+HIJAU = "#27813A"

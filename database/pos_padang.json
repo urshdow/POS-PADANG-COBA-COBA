@@ -25,17 +25,280 @@
   "menus": [
     {
       "id": 1,
-      "nama_menu": "Rendang Spesial",
+      "nama_menu": "Rendang",
       "harga": 30000,
-      "deskripsi": "Menu Favoritt",
-      "kategori": "Makanan"
+      "deskripsi": "Rendang khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/rendang.jpg",
+      "stok": 47
+    },
+    {
+      "id": 2,
+      "nama_menu": "Ayam Bakar",
+      "harga": 15000,
+      "deskripsi": "Ayam bakar khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/ayambakar.jpg",
+      "stok": 49
+    },
+    {
+      "id": 3,
+      "nama_menu": "Ayam Goreng",
+      "harga": 15000,
+      "deskripsi": "Ayam goreng khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/ayamgoreng.jpg",
+      "stok": 49
+    },
+    {
+      "id": 4,
+      "nama_menu": "Ayam Gulai",
+      "harga": 17000,
+      "deskripsi": "Ayam dengan kuah gulai",
+      "kategori": "Makanan",
+      "gambar": "Menu/ayamgulai.jpg",
+      "stok": 49
+    },
+    {
+      "id": 5,
+      "nama_menu": "Ayam Pop",
+      "harga": 20000,
+      "deskripsi": "Ayam pop khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/ayampop.jpg",
+      "stok": 49
+    },
+    {
+      "id": 6,
+      "nama_menu": "Cumi Goreng",
+      "harga": 28000,
+      "deskripsi": "Cumi goreng berbumbu",
+      "kategori": "Makanan",
+      "gambar": "Menu/cumigoreng.jpg",
+      "stok": 50
+    },
+    {
+      "id": 7,
+      "nama_menu": "Dendeng Batokok",
+      "harga": 30000,
+      "deskripsi": "Dendeng sapi batokok khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/dendengbatokok.jpg",
+      "stok": 50
+    },
+    {
+      "id": 8,
+      "nama_menu": "Es Campur",
+      "harga": 12000,
+      "deskripsi": "Minuman es campur segar",
+      "kategori": "Minuman",
+      "gambar": "Menu/escampur.jpg",
+      "stok": 50
+    },
+    {
+      "id": 9,
+      "nama_menu": "Es Jeruk",
+      "harga": 8000,
+      "deskripsi": "Jeruk segar dingin",
+      "kategori": "Minuman",
+      "gambar": "Menu/esjeruk.jpg",
+      "stok": 50
+    },
+    {
+      "id": 10,
+      "nama_menu": "Es Teh",
+      "harga": 5000,
+      "deskripsi": "Teh manis dingin",
+      "kategori": "Minuman",
+      "gambar": "Menu/esteh.jpg",
+      "stok": 50
+    },
+    {
+      "id": 11,
+      "nama_menu": "Gulai Cumi",
+      "harga": 28000,
+      "deskripsi": "Cumi dimasak dengan kuah gulai",
+      "kategori": "Makanan",
+      "gambar": "Menu/gulaicumi.jpg",
+      "stok": 50
+    },
+    {
+      "id": 12,
+      "nama_menu": "Gulai Kepala Kakap",
+      "harga": 35000,
+      "deskripsi": "Kepala kakap dengan kuah gulai",
+      "kategori": "Makanan",
+      "gambar": "Menu/gulaikepalakakap.jpg",
+      "stok": 50
+    },
+    {
+      "id": 13,
+      "nama_menu": "Gulai Otak",
+      "harga": 20000,
+      "deskripsi": "Gulai otak sapi khas Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/gulaiotak.jpg",
+      "stok": 50
+    },
+    {
+      "id": 14,
+      "nama_menu": "Gulai Tunjang",
+      "harga": 25000,
+      "deskripsi": "Gulai tunjang dengan kuah santan",
+      "kategori": "Makanan",
+      "gambar": "Menu/gulaitunjang.jpg",
+      "stok": 50
+    },
+    {
+      "id": 15,
+      "nama_menu": "Ikan Bakar",
+      "harga": 30000,
+      "deskripsi": "Ikan bakar berbumbu Padang",
+      "kategori": "Makanan",
+      "gambar": "Menu/ikanbakar.jpg",
+      "stok": 50
+    },
+    {
+      "id": 16,
+      "nama_menu": "Jengkol Balado",
+      "harga": 15000,
+      "deskripsi": "Jengkol balado pedas",
+      "kategori": "Makanan",
+      "gambar": "Menu/jengkolbalado.jpg",
+      "stok": 50
+    },
+    {
+      "id": 17,
+      "nama_menu": "Jeruk Panas",
+      "harga": 8000,
+      "deskripsi": "Minuman jeruk hangat",
+      "kategori": "Minuman",
+      "gambar": "Menu/jerukpanas.jpg",
+      "stok": 50
+    },
+    {
+      "id": 18,
+      "nama_menu": "Kopi Hitam",
+      "harga": 7000,
+      "deskripsi": "Kopi hitam",
+      "kategori": "Minuman",
+      "gambar": "Menu/kopihitam.jpg",
+      "stok": 50
+    },
+    {
+      "id": 19,
+      "nama_menu": "Paru Goreng",
+      "harga": 22000,
+      "deskripsi": "Paru goreng berbumbu",
+      "kategori": "Makanan",
+      "gambar": "Menu/parugoreng.jpeg",
+      "stok": 50
+    },
+    {
+      "id": 20,
+      "nama_menu": "Perkedel",
+      "harga": 5000,
+      "deskripsi": "Perkedel kentang",
+      "kategori": "Pelengkap",
+      "gambar": "Menu/perkedel.jpg",
+      "stok": 50
+    },
+    {
+      "id": 21,
+      "nama_menu": "Sambal",
+      "harga": 3000,
+      "deskripsi": "Sambal merah khas Padang",
+      "kategori": "Pelengkap",
+      "gambar": "Menu/sambal.jpg",
+      "stok": 50
+    },
+    {
+      "id": 22,
+      "nama_menu": "Sate Padang",
+      "harga": 20000,
+      "deskripsi": "Sate Padang dengan kuah kental",
+      "kategori": "Makanan",
+      "gambar": "Menu/satepadang.jpg",
+      "stok": 50
+    },
+    {
+      "id": 23,
+      "nama_menu": "Sayur",
+      "harga": 8000,
+      "deskripsi": "Sayur khas rumah makan Padang",
+      "kategori": "Pelengkap",
+      "gambar": "Menu/sayur.jpg",
+      "stok": 50
+    },
+    {
+      "id": 24,
+      "nama_menu": "Teh Panas",
+      "harga": 5000,
+      "deskripsi": "Teh manis hangat",
+      "kategori": "Minuman",
+      "gambar": "Menu/tehpanas.jpg",
+      "stok": 50
+    },
+    {
+      "id": 25,
+      "nama_menu": "Telur Balado",
+      "harga": 8000,
+      "deskripsi": "Telur balado",
+      "kategori": "Makanan",
+      "gambar": "Menu/telurbalado.jpg",
+      "stok": 50
+    },
+    {
+      "id": 26,
+      "nama_menu": "Telur Barendo",
+      "harga": 12000,
+      "deskripsi": "Telur dadar barendo",
+      "kategori": "Makanan",
+      "gambar": "Menu/telurbarendo.jpg",
+      "stok": 50
+    },
+    {
+      "id": 27,
+      "nama_menu": "Telur Gulai",
+      "harga": 8000,
+      "deskripsi": "Telur dengan kuah gulai",
+      "kategori": "Makanan",
+      "gambar": "Menu/telurgulai.jpg",
+      "stok": 50
+    },
+    {
+      "id": 28,
+      "nama_menu": "Terong Balado",
+      "harga": 10000,
+      "deskripsi": "Terong balado",
+      "kategori": "Makanan",
+      "gambar": "Menu/terongbalado.jpg",
+      "stok": 50
+    },
+    {
+      "id": 29,
+      "nama_menu": "Udang Balado",
+      "harga": 30000,
+      "deskripsi": "Udang balado",
+      "kategori": "Makanan",
+      "gambar": "Menu/udangbalado.jpg",
+      "stok": 50
+    },
+    {
+      "id": 30,
+      "nama_menu": "Udang Goreng",
+      "harga": 30000,
+      "deskripsi": "Udang goreng berbumbu",
+      "kategori": "Makanan",
+      "gambar": "Menu/udanggoreng.jpg",
+      "stok": 48
     }
   ],
   "tables": [
     {
       "id": 1,
       "nomor_meja": 1,
-      "status": "terisi"
+      "status": "kosong"
     },
     {
       "id": 2,
@@ -162,7 +425,59 @@
       "table_id": 1,
       "tanggal": "2026-12-05 16:52:04",
       "total_harga": 30000,
-      "status": "menunggu"
+      "status": "selesai"
+    },
+    {
+      "id": 11,
+      "user_id": 2,
+      "table_id": null,
+      "tanggal": "2026-12-05 17:31:24",
+      "total_harga": 30000,
+      "status": "selesai",
+      "sumber": "kasir",
+      "nama_pelanggan": "Pembeli Kasir",
+      "metode_pembayaran": "qris"
+    },
+    {
+      "id": 12,
+      "user_id": 1,
+      "table_id": 2,
+      "tanggal": "2026-12-05 17:31:34",
+      "total_harga": 30000,
+      "status": "selesai",
+      "sumber": "pembeli",
+      "metode_pembayaran": "qris"
+    },
+    {
+      "id": 13,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-12-05 17:37:48",
+      "total_harga": 30000,
+      "status": "selesai",
+      "sumber": "pembeli",
+      "metode_pembayaran": "tunai"
+    },
+    {
+      "id": 14,
+      "user_id": 2,
+      "table_id": null,
+      "tanggal": "2026-12-05 17:38:54",
+      "total_harga": 97000,
+      "status": "selesai",
+      "sumber": "kasir",
+      "nama_pelanggan": "kholil",
+      "metode_pembayaran": "qris"
+    },
+    {
+      "id": 15,
+      "user_id": 1,
+      "table_id": 9,
+      "tanggal": "2026-12-05 17:40:43",
+      "total_harga": 30000,
+      "status": "selesai",
+      "sumber": "pembeli",
+      "metode_pembayaran": "qris"
     }
   ],
   "order_details": [
@@ -235,6 +550,69 @@
       "menu_id": 1,
       "jumlah": 1,
       "subtotal": 30000
+    },
+    {
+      "id": 11,
+      "order_id": 11,
+      "menu_id": 30,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 12,
+      "order_id": 12,
+      "menu_id": 30,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 13,
+      "order_id": 13,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 14,
+      "order_id": 14,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 15,
+      "order_id": 14,
+      "menu_id": 2,
+      "jumlah": 1,
+      "subtotal": 15000
+    },
+    {
+      "id": 16,
+      "order_id": 14,
+      "menu_id": 3,
+      "jumlah": 1,
+      "subtotal": 15000
+    },
+    {
+      "id": 17,
+      "order_id": 14,
+      "menu_id": 4,
+      "jumlah": 1,
+      "subtotal": 17000
+    },
+    {
+      "id": 18,
+      "order_id": 14,
+      "menu_id": 5,
+      "jumlah": 1,
+      "subtotal": 20000
+    },
+    {
+      "id": 19,
+      "order_id": 15,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
     }
   ],
   "payments": [
@@ -300,13 +678,27 @@
       "metode_pembayaran": "tunai",
       "jumlah_bayar": 100000,
       "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 10,
+      "order_id": 11,
+      "metode_pembayaran": "qris",
+      "jumlah_bayar": 30000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 11,
+      "order_id": 14,
+      "metode_pembayaran": "qris",
+      "jumlah_bayar": 97000,
+      "status_pembayaran": "berhasil"
     }
   ],
   "next_ids": {
     "users": 4,
-    "menus": 2,
-    "orders": 11,
-    "order_details": 11,
-    "payments": 10
+    "menus": 31,
+    "orders": 16,
+    "order_details": 20,
+    "payments": 12
   }
 }

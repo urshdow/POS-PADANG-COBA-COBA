@@ -14,6 +14,7 @@ def tampilkan_pembayaran(page, pengguna):
     pesanan_selesai = [
         p for p in daftar_pesanan
         if p[5] == "selesai"
+        and payment_service.ambil_status_pembayaran(p[0]) != "berhasil"
     ]
 
     pilihan_pesanan = ft.Dropdown(
@@ -29,8 +30,10 @@ def tampilkan_pembayaran(page, pengguna):
 
     metode_pembayaran = ft.Dropdown(
         label="Metode Pembayaran",
+        disabled=True,
         options=[
-            ft.DropdownOption(key="tunai", text="Tunai")
+            ft.DropdownOption(key="tunai", text="Tunai"),
+            ft.DropdownOption(key="qris", text="QRIS")
         ]
     )
     jumlah_bayar = ft.TextField(
@@ -40,6 +43,25 @@ def tampilkan_pembayaran(page, pengguna):
 
     pesan = ft.Text()
     rincian = ft.Column(spacing=8)
+    tampilan_qris = ft.Image(src="qris.jpeg", width=180, height=180,
+                             fit=ft.BoxFit.CONTAIN, visible=False)
+
+    def pilih_pesanan(e):
+        try:
+            order_id = int(pilihan_pesanan.value)
+        except (ValueError, TypeError):
+            return
+        metode = order_service.ambil_metode_pembayaran(order_id)
+        metode_pembayaran.value = metode
+        tampilan_qris.visible = metode == "qris"
+        order = next((p for p in pesanan_selesai if p[0] == order_id), None)
+        if order and metode == "qris":
+            jumlah_bayar.value = str(order[4])
+        else:
+            jumlah_bayar.value = ""
+        page.update()
+
+    pilihan_pesanan.on_change = pilih_pesanan
 
     tombol_proses = ft.Button(
         "Proses Pembayaran"
@@ -94,7 +116,8 @@ def tampilkan_pembayaran(page, pengguna):
                         f"Kembalian: {rupiah(hasil['kembalian'])}",
                         size=20,
                         weight=ft.FontWeight.BOLD
-                    )
+                    ),
+                    ft.Text(f"Metode: {hasil['metode'].upper()}")
                 ]
 
             else:
@@ -126,6 +149,7 @@ def tampilkan_pembayaran(page, pengguna):
 
                     pilihan_pesanan,
                     metode_pembayaran,
+                    tampilan_qris,
                     jumlah_bayar,
 
                     tombol_proses,

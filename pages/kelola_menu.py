@@ -41,6 +41,14 @@ def tampilkan_kelola_menu(page, pengguna):
     def format_rupiah(angka):
         return f"Rp{angka:,}".replace(",", ".")
 
+    def ubah_stok(menu_id, delta):
+        if menu_service.ubah_stok(pengguna, menu_id, delta):
+            pesan.value = "Stok berhasil diperbarui."
+            perbarui_daftar()
+        else:
+            pesan.value = "Stok tidak dapat diubah."
+            page.update()
+
     # Memilih menu untuk diedit atau dihapus
     def pilih_menu(menu_id, nama, harga_menu, deskripsi_menu, kategori_menu):
 
@@ -51,6 +59,7 @@ def tampilkan_kelola_menu(page, pengguna):
         kategori.value = kategori_menu or ""
 
         pesan.value = f"Menu ID {menu_id} dipilih."
+        form_menu.visible = True
 
         page.update()
 
@@ -64,11 +73,12 @@ def tampilkan_kelola_menu(page, pengguna):
         kategori.value = ""
 
         pesan.value = ""
+        form_menu.visible = False
 
         page.update()
 
     # Menampilkan daftar menu
-    def perbarui_daftar():
+    def perbarui_daftar(update=True):
 
         daftar_menu.controls.clear()
 
@@ -86,51 +96,59 @@ def tampilkan_kelola_menu(page, pengguna):
             harga_menu = data[2]
             deskripsi_menu = data[3]
             kategori_menu = data[4]
+            gambar_path = menu_service.ambil_gambar_menu(menu_id)
+            stok = menu_service.ambil_stok_menu(menu_id)
+
+            gambar = ft.Image(src=gambar_path, width=66, height=66,
+                              fit=ft.BoxFit.COVER, border_radius=13) if gambar_path else ft.Icon(
+                                  ft.Icons.RESTAURANT, size=30, color="#970909")
 
             daftar_menu.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=15,
-                        content=ft.Column(
-                            controls=[
-                                ft.Text(
-                                    nama,
-                                    size=18,
-                                    weight=ft.FontWeight.BOLD
-                                ),
-
-                                ft.Text(f"ID: {menu_id}"),
-
-                                ft.Text(
-                                    f"Harga: {format_rupiah(harga_menu)}"
-                                ),
-
-                                ft.Text(
-                                    f"Kategori: {kategori_menu}"
-                                ),
-
-                                ft.Text(
-                                    deskripsi_menu or "Tidak ada deskripsi"
-                                ),
-
-                                ft.Button(
-                                    "Pilih Menu",
-                                    on_click=lambda e,
-                                    mid=menu_id,
-                                    n=nama,
-                                    h=harga_menu,
-                                    d=deskripsi_menu,
-                                    k=kategori_menu:
-                                    pilih_menu(mid, n, h, d, k)
-                                )
-                            ],
-                            spacing=8
-                        )
-                    )
+                ft.Container(
+                    padding=13, border_radius=17, bgcolor="#FFFFFF",
+                    border=ft.Border.all(1, "#E8DED3"),
+                    content=ft.Column([
+                        ft.Row([
+                            ft.Container(width=64, height=64, border_radius=13,
+                                         bgcolor="#F2E9DF", alignment=ft.Alignment.CENTER,
+                                         content=gambar, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
+                            ft.Column([
+                                ft.Row([
+                                    ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                                                 border_radius=8, bgcolor="#F2EEE8",
+                                                 content=ft.Text(kategori_menu or "Menu", size=10, color="#81766F")),
+                                    ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                                                 border_radius=8, bgcolor="#DDF7E5",
+                                                 content=ft.Text(f"Stok: {stok}", size=10, color="#27813A"))
+                                ], spacing=5),
+                                ft.Text(nama, size=15, weight=ft.FontWeight.BOLD, color="#2C2622"),
+                                ft.Text(format_rupiah(harga_menu), size=13, color="#970909",
+                                        weight=ft.FontWeight.BOLD)
+                            ], spacing=5, expand=True),
+                            ft.IconButton(ft.Icons.EDIT_OUTLINED, tooltip="Edit",
+                                on_click=lambda e, mid=menu_id, n=nama, h=harga_menu, d=deskripsi_menu, k=kategori_menu:
+                                    pilih_menu(mid, n, h, d, k)),
+                            ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip="Hapus",
+                                icon_color="#970909",
+                                on_click=lambda e, mid=menu_id, n=nama, h=harga_menu, d=deskripsi_menu, k=kategori_menu:
+                                    hapus_menu_kartu(e, mid, n, h, d, k))
+                        ], spacing=8),
+                        ft.Divider(height=1, color="#E8DED3"),
+                        ft.Row([
+                            ft.Text("Stok tersedia", size=11, color="#81766F"),
+                            ft.Container(expand=True),
+                            ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE, icon_color="#970909",
+                                          on_click=lambda e, mid=menu_id: ubah_stok(mid, -1)),
+                            ft.Text(str(stok), size=13, weight=ft.FontWeight.BOLD),
+                            ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_color="#27813A",
+                                          on_click=lambda e, mid=menu_id: ubah_stok(mid, 1))
+                        ], spacing=2)
+                    ], spacing=7)
                 )
             )
 
-        page.update()
+        if update:
+            page.update()
 
     # Menambahkan menu
     def tambah(e):
@@ -265,7 +283,29 @@ def tampilkan_kelola_menu(page, pengguna):
 
         page.show_dialog(dialog)
 
-    perbarui_daftar()
+    def hapus_menu_kartu(e, menu_id, nama, harga_menu, deskripsi_menu, kategori_menu):
+        pilih_menu(menu_id, nama, harga_menu, deskripsi_menu, kategori_menu)
+        hapus(e)
+
+    def toggle_form(e):
+        form_menu.visible = not form_menu.visible
+        page.update()
+
+    form_menu = ft.Container(
+        visible=False, padding=14, border_radius=16, bgcolor="#FFFFFF",
+        border=ft.Border.all(1, "#E8DED3"),
+        content=ft.Column([
+            ft.Text("Tambah / Edit Menu", size=15, weight=ft.FontWeight.BOLD),
+            id_menu, nama_menu, harga, deskripsi, kategori,
+            ft.Row([
+                ft.Button("Simpan Menu", on_click=tambah),
+                ft.Button("Simpan Perubahan", on_click=ubah),
+                ft.TextButton("Reset", on_click=reset_form)
+            ], wrap=True)
+        ], spacing=8)
+    )
+
+    perbarui_daftar(update=False)
 
     return ft.View(
         route="/kelola-menu",
@@ -274,59 +314,23 @@ def tampilkan_kelola_menu(page, pengguna):
             title=ft.Text("Kelola Menu")
         ),
 
+        bgcolor="#F8F5EF",
         controls=[
             ft.Column(
                 controls=[
-
-                    ft.Text(
-                        "KELOLA MENU",
-                        size=25,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    ft.Divider(),
-
-                    ft.Text(
-                        "Form Menu",
-                        size=20,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    id_menu,
-                    nama_menu,
-                    harga,
-                    deskripsi,
-                    kategori,
-
-                    ft.Button(
-                        "Tambah Menu",
-                        on_click=tambah
-                    ),
-
-                    ft.Button(
-                        "Ubah Menu",
-                        on_click=ubah
-                    ),
-
-                    ft.Button(
-                        "Hapus Menu",
-                        on_click=hapus
-                    ),
-
-                    ft.Button(
-                        "Reset Form",
-                        on_click=reset_form
-                    ),
+                    ft.Row([
+                        ft.IconButton(ft.Icons.ARROW_BACK, on_click=lambda e: page.navigate("/penjual")),
+                        ft.Text("Kelola Menu & Stok", size=19, weight=ft.FontWeight.BOLD),
+                        ft.Container(expand=True),
+                        ft.IconButton(ft.Icons.ADD, tooltip="Tambah menu", on_click=toggle_form)
+                    ]),
+                    ft.Button("+ Tambah Menu Baru", on_click=toggle_form,
+                              style=ft.ButtonStyle(bgcolor="#970909", color="#FFFFFF",
+                                                   shape=ft.RoundedRectangleBorder(radius=13), padding=13)),
+                    form_menu,
 
                     pesan,
-
-                    ft.Divider(),
-
-                    ft.Text(
-                        "DAFTAR MENU",
-                        size=20,
-                        weight=ft.FontWeight.BOLD
-                    ),
+                    ft.Text("Daftar Menu", size=17, weight=ft.FontWeight.BOLD),
 
                     ft.Button(
                         "Refresh Daftar",
@@ -334,11 +338,6 @@ def tampilkan_kelola_menu(page, pengguna):
                     ),
 
                     daftar_menu,
-
-                    ft.Button(
-                        "Kembali ke Beranda",
-                        on_click=lambda e: page.navigate("/penjual")
-                    )
 
                 ],
                 spacing=12,

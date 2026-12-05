@@ -39,14 +39,26 @@ def tampilkan_beranda_user(page, pengguna, keranjang, logout):
         for item in hasil:
             menu_id, nama, harga, deskripsi, kat = item
             jumlah = keranjang.get(menu_id, 0)
+            stok = menu_service.ambil_stok_menu(menu_id)
+            gambar_path = menu_service.ambil_gambar_menu(menu_id)
+            gambar_kontrol = (
+                ft.Image(src=gambar_path, width=58, height=58,
+                         fit=ft.BoxFit.COVER, border_radius=14)
+                if gambar_path else
+                ft.Icon(ft.Icons.RESTAURANT, color=MARUN, size=26)
+            )
             gambar = ft.Container(
                 width=58, height=58, border_radius=14, bgcolor="#F2E9DF",
                 alignment=ft.Alignment.CENTER,
-                content=ft.Icon(ft.Icons.RESTAURANT, color=MARUN, size=26)
+                clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                content=gambar_kontrol
             )
 
             def ubah_jumlah(delta, id_menu=menu_id):
                 nilai = keranjang.get(id_menu, 0) + delta
+                batas = menu_service.ambil_stok_menu(id_menu)
+                if delta > 0 and nilai > batas:
+                    return
                 if nilai > 0:
                     keranjang[id_menu] = nilai
                 else:
@@ -64,6 +76,9 @@ def tampilkan_beranda_user(page, pengguna, keranjang, logout):
                             ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
                                          border_radius=8, bgcolor="#F2EEE8",
                                          content=ft.Text(kat or "Menu", size=11, color=REDUP)),
+                            ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                                         border_radius=8, bgcolor="#DDF7E5",
+                                         content=ft.Text(f"Stok: {stok}", size=10, color="#27813A")),
                         ]),
                         ft.Text(nama, size=15, weight=ft.FontWeight.BOLD, color=TEKS),
                         ft.Text(f"Rp {harga:,}".replace(",", "."), size=14,

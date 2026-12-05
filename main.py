@@ -6,9 +6,11 @@ from pages.register import tampilkan_register
 from pages.beranda_user import tampilkan_beranda_user
 from pages.beranda_penjual import tampilkan_beranda_penjual
 from pages.keranjang import tampilkan_keranjang
+from pages.checkout import tampilkan_checkout
 from pages.status_pesanan import tampilkan_status_pesanan
 from pages.pesanan_masuk import tampilkan_pesanan_masuk
 from pages.pembayaran import tampilkan_pembayaran
+from pages.kasir_cepat import tampilkan_kasir_cepat
 from pages.laporan_penjualan import tampilkan_laporan_penjualan
 from pages.kelola_menu import tampilkan_kelola_menu
 
@@ -132,6 +134,23 @@ def main(page: ft.Page):
                 )
             )
 
+        # CHECKOUT
+        elif halaman == "/checkout":
+
+            pengguna = sesi["pengguna"]
+
+            if pengguna is None or pengguna.role != "pembeli":
+                page.navigate("/login")
+                return
+
+            page.views.append(
+                tampilkan_checkout(
+                    page,
+                    pengguna,
+                    sesi["keranjang"]
+                )
+            )
+
         # STATUS PESANAN
         elif halaman == "/status-pesanan":
 
@@ -212,6 +231,17 @@ def main(page: ft.Page):
                     pengguna
                 )
             )
+
+        # KASIR CEPAT
+        elif halaman == "/kasir":
+
+            pengguna = sesi["pengguna"]
+
+            if pengguna is None or pengguna.role != "penjual":
+                page.navigate("/login")
+                return
+
+            page.views.append(tampilkan_kasir_cepat(page, pengguna))
 
         # LAPORAN PENJUALAN
         elif halaman == "/laporan-penjualan":
