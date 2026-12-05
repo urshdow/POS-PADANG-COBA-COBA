@@ -35,7 +35,7 @@
     {
       "id": 1,
       "nomor_meja": 1,
-      "status": "kosong"
+      "status": "terisi"
     },
     {
       "id": 2,
@@ -155,6 +155,14 @@
       "tanggal": "2026-11-30 13:29:32",
       "total_harga": 60000,
       "status": "selesai"
+    },
+    {
+      "id": 10,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-12-05 16:52:04",
+      "total_harga": 30000,
+      "status": "menunggu"
     }
   ],
   "order_details": [
@@ -220,6 +228,13 @@
       "menu_id": 1,
       "jumlah": 2,
       "subtotal": 60000
+    },
+    {
+      "id": 10,
+      "order_id": 10,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
     }
   ],
   "payments": [
@@ -290,8 +305,8 @@
   "next_ids": {
     "users": 4,
     "menus": 2,
-    "orders": 10,
-    "order_details": 10,
+    "orders": 11,
+    "order_details": 11,
     "payments": 10
   }
 }

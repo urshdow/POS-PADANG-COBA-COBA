@@ -2,132 +2,162 @@ import flet as ft
 from services.menu_service import MenuService
 
 
+MARUN = "#970909"
+KREM = "#F8F5EF"
+TEKS = "#2C2622"
+REDUP = "#81766F"
+
+
 def tampilkan_beranda_user(page, pengguna, keranjang, logout):
-
     menu_service = MenuService()
+    semua_menu = menu_service.ambil_semua_menu()
+    kategori_aktif = {"nilai": "Semua"}
+    daftar_kartu = ft.Column(spacing=10)
 
-    daftar_menu = menu_service.ambil_semua_menu()
+    kategori = ["Semua"] + sorted({str(item[4]).strip() for item in semua_menu if item[4]})
 
-    # Menampilkan daftar menu
-    daftar_kontrol = []
-    label_keranjang = ft.Text(
-        f"Lihat keranjang · {sum(keranjang.values())} item"
-    )
+    def perbarui_keranjang():
+        tombol_keranjang.text = f"Lihat Keranjang  ·  {sum(keranjang.values())} item"
+        page.update()
 
-    for data in daftar_menu:
+    def pilih_kategori(value):
+        kategori_aktif["nilai"] = value
+        render_menu()
 
-        menu_id = data[0]
-        nama_menu = data[1]
-        harga = data[2]
-        deskripsi = data[3]
-        kategori = data[4]
+    def render_menu(e=None, update=True):
+        daftar_kartu.controls.clear()
+        query = (pencarian.value or "").strip().lower()
+        hasil = [item for item in semua_menu
+                 if (kategori_aktif["nilai"] == "Semua" or item[4] == kategori_aktif["nilai"])
+                 and query in (str(item[1]) + " " + str(item[3] or "") + " " + str(item[4] or "")).lower()]
 
-        def tambah_menu(e, id_menu=menu_id):
+        if not hasil:
+            daftar_kartu.controls.append(ft.Container(
+                padding=20, border_radius=16, bgcolor="#FFFFFF",
+                content=ft.Text("Menu tidak ditemukan.", color=REDUP)))
 
-            keranjang[id_menu] = keranjang.get(id_menu, 0) + 1
-            label_keranjang.value = f"Lihat keranjang · {sum(keranjang.values())} item"
+        for item in hasil:
+            menu_id, nama, harga, deskripsi, kat = item
+            jumlah = keranjang.get(menu_id, 0)
+            gambar = ft.Container(
+                width=58, height=58, border_radius=14, bgcolor="#F2E9DF",
+                alignment=ft.Alignment.CENTER,
+                content=ft.Icon(ft.Icons.RESTAURANT, color=MARUN, size=26)
+            )
 
+            def ubah_jumlah(delta, id_menu=menu_id):
+                nilai = keranjang.get(id_menu, 0) + delta
+                if nilai > 0:
+                    keranjang[id_menu] = nilai
+                else:
+                    keranjang.pop(id_menu, None)
+                render_menu()
+                perbarui_keranjang()
+
+            daftar_kartu.controls.append(ft.Container(
+                padding=13, border=ft.Border.all(1, "#E8DED3"),
+                border_radius=18, bgcolor="#FFFFFF",
+                content=ft.Row([
+                    gambar,
+                    ft.Column([
+                        ft.Row([
+                            ft.Container(padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                                         border_radius=8, bgcolor="#F2EEE8",
+                                         content=ft.Text(kat or "Menu", size=11, color=REDUP)),
+                        ]),
+                        ft.Text(nama, size=15, weight=ft.FontWeight.BOLD, color=TEKS),
+                        ft.Text(f"Rp {harga:,}".replace(",", "."), size=14,
+                                color=MARUN, weight=ft.FontWeight.BOLD),
+                    ], spacing=4, expand=True),
+                    ft.Row([
+                        ft.IconButton(ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                                      icon_color="#837A74", icon_size=24,
+                                      on_click=lambda e, mid=menu_id: ubah_jumlah(-1, mid)),
+                        ft.Text(str(jumlah), size=14, weight=ft.FontWeight.BOLD,
+                                width=18, text_align=ft.TextAlign.CENTER),
+                        ft.IconButton(ft.Icons.ADD_CIRCLE_OUTLINE, icon_color=MARUN,
+                                      icon_size=24,
+                                      on_click=lambda e, mid=menu_id: ubah_jumlah(1, mid)),
+                    ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+                ], spacing=11, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+            ))
+        if update:
             page.update()
 
-        kartu_menu = ft.Card(
-            elevation=2,
-            bgcolor="#FFFFFF",
-            content=ft.Container(
-                border_radius=16,
-                content=ft.Column(
-                    controls=[
-                        ft.Text(
-                            nama_menu,
-                            size=19,
-                            color="#292321",
-                            weight=ft.FontWeight.BOLD
-                        ),
+    pencarian = ft.TextField(
+        hint_text="Cari menu makanan...", prefix_icon=ft.Icons.SEARCH,
+        border_radius=14, bgcolor="#FFFFFF", border_color="#E8DED3",
+        on_change=render_menu
+    )
 
-                        ft.Text(f"{kategori or 'Menu'} · {deskripsi or 'Hidangan khas rumah makan Padang'}",
-                                color="#766D68"),
+    chips = ft.Row(spacing=8, scroll=ft.ScrollMode.AUTO)
 
-                        ft.Text(
-                            f"Rp{harga:,}".replace(",", "."),
-                            size=18, color="#8B2525",
-                            weight=ft.FontWeight.BOLD
-                        ),
+    def render_kategori():
+        chips.controls.clear()
+        for kat in kategori:
+            aktif = kategori_aktif["nilai"] == kat
+            chips.controls.append(ft.Button(
+                kat, on_click=lambda e, val=kat: pilih_kategori(val),
+                style=ft.ButtonStyle(
+                    bgcolor=MARUN if aktif else "#FFFFFF",
+                    color="#FFFFFF" if aktif else TEKS,
+                    side=ft.BorderSide(1, MARUN if aktif else "#E8DED3"),
+                    shape=ft.RoundedRectangleBorder(radius=12), padding=ft.Padding.symmetric(horizontal=17, vertical=10)
+                )
+            ))
 
-                        ft.Button(
-                            "Tambah ke keranjang",
-                            icon=ft.Icons.ADD_SHOPPING_CART,
-                            on_click=tambah_menu,
-                            style=ft.ButtonStyle(
-                                bgcolor="#8B2525", color="#FFFFFF",
-                                shape=ft.RoundedRectangleBorder(radius=11), padding=12)
-                        )
-                    ],
-                    spacing=8
-                ),
-                padding=15
-            )
-        )
+    def pilih_kategori(value):
+        kategori_aktif["nilai"] = value
+        render_kategori()
+        render_menu()
 
-        daftar_kontrol.append(kartu_menu)
+    tombol_keranjang = ft.Button(
+        "Lihat Keranjang  ·  " + str(sum(keranjang.values())) + " item",
+        icon=ft.Icons.SHOPPING_BAG_OUTLINED,
+        on_click=lambda e: page.navigate("/keranjang"),
+        style=ft.ButtonStyle(bgcolor=MARUN, color="#FFFFFF",
+                             shape=ft.RoundedRectangleBorder(radius=13), padding=14)
+    )
 
-    if not daftar_menu:
-        daftar_kontrol.append(
-            ft.Text("Belum ada menu yang tersedia.")
-        )
+    render_kategori()
+    render_menu(update=False)
 
     return ft.View(
         route="/pembeli",
-
         appbar=ft.AppBar(
-            title=ft.Text("POS PADANG")
+            title=ft.Text("Padang", color=TEKS), bgcolor=KREM,
+            actions=[
+                ft.IconButton(ft.Icons.RECEIPT_LONG, tooltip="Riwayat pesanan",
+                              on_click=lambda e: page.navigate("/status-pesanan")),
+                ft.IconButton(ft.Icons.LOGOUT, tooltip="Keluar", on_click=logout)
+            ]
         ),
-
-        controls=[
-            ft.Column(
-                controls=[
-                    ft.Container(
-                        padding=22, border_radius=20, bgcolor="#8B2525",
-                        content=ft.Column([
-                            ft.Text("MASAKAN PADANG", size=12, color="#F6D8C8",
-                                    weight=ft.FontWeight.BOLD),
-                            ft.Text(f"Selamat datang, {pengguna.nama}", size=24,
-                                    color="#FFFFFF", weight=ft.FontWeight.BOLD),
-                            ft.Text("Pilih hidangan favoritmu hari ini.", color="#F8E9E4")
-                        ], spacing=8)
-                    ),
-
-                    ft.Row([
-                        ft.Text("Menu pilihan", size=20, weight=ft.FontWeight.BOLD,
-                                color="#292321"),
-                        ft.Container(expand=True),
-                        ft.Icon(ft.Icons.RESTAURANT_MENU, color="#8B2525")
-                    ]),
-
-                    *daftar_kontrol,
-
-                    ft.Button(
-                        content=label_keranjang,
-                        icon=ft.Icons.SHOPPING_BAG_OUTLINED,
-                        on_click=lambda e: page.navigate("/keranjang"),
-                        style=ft.ButtonStyle(
-                            bgcolor="#8B2525", color="#FFFFFF",
-                            shape=ft.RoundedRectangleBorder(radius=12), padding=14)
-                    ),
-
-                    ft.Button(
-                        "Riwayat Pesanan",
-                        icon=ft.Icons.HISTORY,
-                        on_click=lambda e: page.navigate("/status-pesanan"),
-                        style=ft.ButtonStyle(
-                            bgcolor="#FFFFFF", color="#292321",
-                            shape=ft.RoundedRectangleBorder(radius=12), padding=14)
-                    ),
-
-                    ft.TextButton("Keluar dari akun", on_click=logout,
-                                style=ft.ButtonStyle(bgcolor="#8B2525"))
-                ],
-                spacing=15,
-                scroll=ft.ScrollMode.AUTO,
-                expand=True
-            )
-        ]
+        bgcolor=KREM,
+        controls=[ft.Column([
+            ft.Container(
+                padding=16, border=ft.Border.all(1, "#E8DED3"),
+                border_radius=18, bgcolor="#FFFFFF",
+                content=ft.Row([
+                    ft.Container(width=56, height=56, border_radius=15, bgcolor=MARUN,
+                                 alignment=ft.Alignment.CENTER,
+                                 content=ft.Icon(ft.Icons.STORE, color="#FFFFFF", size=27)),
+                    ft.Column([
+                        ft.Text("Warung Padang Sederhana", size=16,
+                                weight=ft.FontWeight.BOLD, color=TEKS),
+                        ft.Row([
+                            ft.Text("Masakan Padang", size=12, color=REDUP),
+                            ft.Text("•", color=REDUP),
+                            ft.Icon(ft.Icons.STAR, color="#E3A800", size=15),
+                            ft.Text("4.8", size=12, color="#18863B", weight=ft.FontWeight.BOLD)
+                        ], spacing=5)
+                    ], spacing=5, expand=True)
+                ], spacing=12)
+            ),
+            pencarian,
+            chips,
+            ft.Text("Daftar Menu", size=18, weight=ft.FontWeight.BOLD, color=TEKS),
+            daftar_kartu,
+            ft.Container(height=4),
+            tombol_keranjang,
+        ], spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)]
     )
