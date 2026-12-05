@@ -1,0 +1,297 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "nama": "Andi",
+      "username": "andi123",
+      "password": "latihan123",
+      "role": "pembeli"
+    },
+    {
+      "id": 2,
+      "nama": "Budi",
+      "username": "budi123",
+      "password": "latihan123",
+      "role": "penjual"
+    },
+    {
+      "id": 3,
+      "nama": "Siti",
+      "username": "siti123",
+      "password": "belajar123",
+      "role": "pembeli"
+    }
+  ],
+  "menus": [
+    {
+      "id": 1,
+      "nama_menu": "Rendang Spesial",
+      "harga": 30000,
+      "deskripsi": "Menu Favoritt",
+      "kategori": "Makanan"
+    }
+  ],
+  "tables": [
+    {
+      "id": 1,
+      "nomor_meja": 1,
+      "status": "kosong"
+    },
+    {
+      "id": 2,
+      "nomor_meja": 2,
+      "status": "kosong"
+    },
+    {
+      "id": 3,
+      "nomor_meja": 3,
+      "status": "kosong"
+    },
+    {
+      "id": 4,
+      "nomor_meja": 4,
+      "status": "kosong"
+    },
+    {
+      "id": 5,
+      "nomor_meja": 5,
+      "status": "kosong"
+    },
+    {
+      "id": 6,
+      "nomor_meja": 6,
+      "status": "kosong"
+    },
+    {
+      "id": 7,
+      "nomor_meja": 7,
+      "status": "kosong"
+    },
+    {
+      "id": 8,
+      "nomor_meja": 8,
+      "status": "kosong"
+    },
+    {
+      "id": 9,
+      "nomor_meja": 9,
+      "status": "kosong"
+    },
+    {
+      "id": 10,
+      "nomor_meja": 10,
+      "status": "kosong"
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-11-28 17:15:13",
+      "total_harga": 60000,
+      "status": "selesai"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-11-28 18:25:47",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 3,
+      "user_id": 1,
+      "table_id": 2,
+      "tanggal": "2026-11-28 18:25:58",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 4,
+      "user_id": 1,
+      "table_id": 3,
+      "tanggal": "2026-11-28 18:26:17",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 5,
+      "user_id": 1,
+      "table_id": 4,
+      "tanggal": "2026-11-28 18:28:25",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 6,
+      "user_id": 1,
+      "table_id": 4,
+      "tanggal": "2026-11-29 17:25:49",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 7,
+      "user_id": 1,
+      "table_id": 5,
+      "tanggal": "2026-11-29 17:39:35",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 8,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-11-30 12:51:55",
+      "total_harga": 30000,
+      "status": "selesai"
+    },
+    {
+      "id": 9,
+      "user_id": 1,
+      "table_id": 1,
+      "tanggal": "2026-11-30 13:29:32",
+      "total_harga": 60000,
+      "status": "selesai"
+    }
+  ],
+  "order_details": [
+    {
+      "id": 1,
+      "order_id": 1,
+      "menu_id": 1,
+      "jumlah": 2,
+      "subtotal": 60000
+    },
+    {
+      "id": 2,
+      "order_id": 2,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 3,
+      "order_id": 3,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 4,
+      "order_id": 4,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 5,
+      "order_id": 5,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 6,
+      "order_id": 6,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 7,
+      "order_id": 7,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 8,
+      "order_id": 8,
+      "menu_id": 1,
+      "jumlah": 1,
+      "subtotal": 30000
+    },
+    {
+      "id": 9,
+      "order_id": 9,
+      "menu_id": 1,
+      "jumlah": 2,
+      "subtotal": 60000
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "order_id": 1,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 60000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 2,
+      "order_id": 5,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 30000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 3,
+      "order_id": 6,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 4,
+      "order_id": 4,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 5,
+      "order_id": 3,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 6,
+      "order_id": 2,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 7,
+      "order_id": 8,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 8,
+      "order_id": 7,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 50000,
+      "status_pembayaran": "berhasil"
+    },
+    {
+      "id": 9,
+      "order_id": 9,
+      "metode_pembayaran": "tunai",
+      "jumlah_bayar": 100000,
+      "status_pembayaran": "berhasil"
+    }
+  ],
+  "next_ids": {
+    "users": 4,
+    "menus": 2,
+    "orders": 10,
+    "order_details": 10,
+    "payments": 10
+  }
+}

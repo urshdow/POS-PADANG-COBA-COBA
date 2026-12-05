@@ -2,62 +2,36 @@ from services.database import Database
 
 
 class UserService:
-
     def __init__(self):
         self.db = Database()
 
     def tambah_user(self, nama, username, password, role):
-
-        koneksi = self.db.connect()
-        cursor = koneksi.cursor()
-
-        cursor.execute("""
-            INSERT INTO users (nama, username, password, role)
-            VALUES (?, ?, ?, ?)
-        """, (nama, username, password, role))
-
-        koneksi.commit()
-        koneksi.close()
-
+        data = self.db.baca_data()
+        if any(user["username"] == username for user in data["users"]):
+            raise ValueError("Username sudah digunakan!")
+        user_id = data["next_ids"]["users"]
+        data["users"].append({"id": user_id, "nama": nama, "username": username,
+                              "password": password, "role": role})
+        data["next_ids"]["users"] += 1
+        self.db.simpan_data(data)
         print("Pengguna berhasil didaftarkan!")
 
     def ambil_semua_user(self):
-        koneksi = self.db.connect()
-        cursor = koneksi.cursor()
-
-        cursor.execute("SELECT * FROM users")
-        daftar_user = cursor.fetchall()
-
-        koneksi.close()
-
-        return daftar_user
+        data = self.db.baca_data()
+        return [(u["id"], u["nama"], u["username"], u["password"], u["role"])
+                for u in data["users"]]
 
     def login(self, username, password):
-        koneksi = self.db.connect()
-        cursor = koneksi.cursor()
-
-        cursor.execute("""
-            SELECT * FROM users
-            WHERE username = ? AND password = ?
-        """, (username, password))
-
-        data_user = cursor.fetchone()
-
-        koneksi.close()
-
-        return data_user
+        data = self.db.baca_data()
+        user = next((u for u in data["users"]
+                     if u["username"] == username and u["password"] == password), None)
+        if user is None:
+            return None
+        return (user["id"], user["nama"], user["username"], user["password"], user["role"])
 
     def ambil_user_berdasarkan_id(self, user_id):
-        koneksi = self.db.connect()
-        cursor = koneksi.cursor()
-
-        cursor.execute(
-            "SELECT * FROM users WHERE id = ?",
-            (user_id,)
-        )
-
-        data_user = cursor.fetchone()
-
-        koneksi.close()
-
-        return data_user
+        data = self.db.baca_data()
+        user = next((u for u in data["users"] if u["id"] == user_id), None)
+        if user is None:
+            return None
+        return (user["id"], user["nama"], user["username"], user["password"], user["role"])

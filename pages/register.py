@@ -1,7 +1,5 @@
 
 import flet as ft
-import sqlite3
-
 from services.user_service import UserService
 
 
@@ -82,8 +80,11 @@ def tampilkan_register(page):
 
             tombol_daftar.disabled = True
 
-        except sqlite3.IntegrityError:
-            pesan.value = "Username sudah digunakan!"
+        except ValueError as error:
+            if str(error) == "Username sudah digunakan!":
+                pesan.value = str(error)
+            else:
+                pesan.value = f"Pendaftaran gagal: {error}"
 
         except Exception as error:
             pesan.value = f"Pendaftaran gagal: {error}"
