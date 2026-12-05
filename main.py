@@ -25,12 +25,13 @@ def main(page: ft.Page):
 
     page.theme = ft.Theme(
         color_scheme_seed="#8B2525",
-        scaffold_bgcolor="#F5EBDD",
-        card_bgcolor="#FFFFFF"
+        scaffold_bgcolor="#F7F1E7",
+        card_bgcolor="#FFFFFF",
+        use_material3=True
     )
 
-    page.bgcolor = "#F5EBDD"
-    page.padding = 0
+    page.bgcolor = "#F7F1E7"
+    page.padding = 18
 
     # =========================
     # UKURAN JENDELA DESKTOP

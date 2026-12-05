@@ -9,26 +9,30 @@ def tampilkan_register(page):
 
     nama = ft.TextField(
         label="Nama Lengkap",
-        width=300
+        width=300,
+        border_radius=12
     )
 
     username = ft.TextField(
         label="Username",
-        width=300
+        width=300,
+        border_radius=12
     )
 
     password = ft.TextField(
         label="Password",
         password=True,
         can_reveal_password=True,
-        width=300
+        width=300,
+        border_radius=12
     )
 
     konfirmasi_password = ft.TextField(
         label="Konfirmasi Password",
         password=True,
         can_reveal_password=True,
-        width=300
+        width=300,
+        border_radius=12
     )
 
     pesan = ft.Text()
@@ -92,9 +96,13 @@ def tampilkan_register(page):
         page.update()
 
     tombol_daftar = ft.Button(
-        "DAFTAR",
+        "Buat akun",
         width=300,
-        on_click=proses_register
+        on_click=proses_register,
+        style=ft.ButtonStyle(
+            bgcolor="#8B2525", color="#FFFFFF",
+            shape=ft.RoundedRectangleBorder(radius=12), padding=15
+        )
     )
 
     return ft.View(
@@ -107,27 +115,27 @@ def tampilkan_register(page):
         controls=[
             ft.Column(
                 controls=[
-                    ft.Text(
-                        "BUAT AKUN BARU",
-                        size=28,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    ft.Text("Silakan isi data diri Anda."),
-
-                    nama,
-                    username,
-                    password,
-                    konfirmasi_password,
-
-                    tombol_daftar,
-
-                    pesan,
-
-                    ft.Button(
-                        "Kembali ke Login",
-                        width=300,
-                        on_click=lambda e: page.navigate("/login")
+                    ft.Container(
+                        width=360, padding=26, border_radius=22, bgcolor="#FFFFFF",
+                        shadow=ft.BoxShadow(blur_radius=24, spread_radius=1,
+                                            color="#18000000", offset=ft.Offset(0, 8)),
+                        content=ft.Column(
+                            controls=[
+                                ft.Text("BUAT AKUN", size=13, color="#8B2525",
+                                        weight=ft.FontWeight.BOLD),
+                                ft.Text("Daftar sekarang", size=27,
+                                        weight=ft.FontWeight.BOLD, color="#292321"),
+                                ft.Text("Isi data diri untuk mulai memesan.", color="#766D68"),
+                                nama, username, password, konfirmasi_password,
+                                tombol_daftar,
+                                pesan,
+                                ft.TextButton("Kembali ke login",
+                                            on_click=lambda e: page.navigate("/login"),
+                                            style=ft.ButtonStyle(color="#8B2525"))
+                            ],
+                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                            spacing=13
+                        )
                     )
                 ],
                 alignment=ft.MainAxisAlignment.CENTER,

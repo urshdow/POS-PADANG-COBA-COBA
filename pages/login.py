@@ -9,14 +9,18 @@ def tampilkan_login(page, setelah_login, buka_register):
 
     username = ft.TextField(
         label="Username",
-        width=300
+        width=300,
+        border_radius=12,
+        prefix_icon=ft.Icons.PERSON_OUTLINE
     )
 
     password = ft.TextField(
         label="Password",
         password=True,
         can_reveal_password=True,
-        width=300
+        width=300,
+        border_radius=12,
+        prefix_icon=ft.Icons.LOCK_OUTLINE
     )
 
     pesan = ft.Text()
@@ -55,33 +59,47 @@ def tampilkan_login(page, setelah_login, buka_register):
         controls=[
             ft.Column(
                 controls=[
-                    ft.Text(
-                        "SELAMAT DATANG",
-                        size=28,
-                        weight=ft.FontWeight.BOLD
-                    ),
-
-                    ft.Text("Silakan login ke akun Anda"),
-
-                    username,
-                    password,
-
-                    ft.Button(
-                        "LOGIN",
-                        width=300,
-                        on_click=proses_login
-                    ),
-
-                    pesan,
-
-                    ft.Divider(),
-
-                    ft.Text("Belum memiliki akun?"),
-
-                    ft.Button(
-                        "DAFTAR AKUN BARU",
-                        width=300,
-                        on_click=lambda e: buka_register()
+                    ft.Container(
+                        width=360,
+                        padding=28,
+                        border_radius=22,
+                        bgcolor="#FFFFFF",
+                        shadow=ft.BoxShadow(
+                            blur_radius=24, spread_radius=1,
+                            color="#18000000", offset=ft.Offset(0, 8)
+                        ),
+                        content=ft.Column(
+                            controls=[
+                                ft.Container(
+                                    width=64, height=64, border_radius=32,
+                                    bgcolor="#F7E9E2",
+                                    alignment=ft.Alignment.CENTER,
+                                    content=ft.Text("🍲", size=30)
+                                ),
+                                ft.Text("RUMAH MAKAN PADANG", size=13,
+                                        color="#8B2525", weight=ft.FontWeight.BOLD),
+                                ft.Text("Selamat datang", size=28,
+                                        weight=ft.FontWeight.BOLD, color="#292321"),
+                                ft.Text("Masuk untuk melanjutkan", color="#766D68"),
+                                ft.Container(height=4),
+                                username, password,
+                                ft.Button("Masuk ke akun", width=300,
+                                        on_click=proses_login,
+                                        style=ft.ButtonStyle(
+                                            bgcolor="#8B2525", color="#FFFFFF",
+                                            shape=ft.RoundedRectangleBorder(radius=12),
+                                            padding=16
+                                        )),
+                                pesan,
+                                ft.Divider(),
+                                ft.Text("Belum punya akun?", color="#766D68"),
+                                ft.TextButton("Daftar akun baru",
+                                            on_click=lambda e: buka_register(),
+                                            style=ft.ButtonStyle(color="#8B2525"))
+                            ],
+                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                            spacing=14
+                        )
                     )
                 ],
                 alignment=ft.MainAxisAlignment.CENTER,
